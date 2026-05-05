@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --red:#e8341a;--purple:#7c3aed;--bg:#0a0a0a;--s1:#111111;--s2:#181818;--s3:#222222;
+  --b1:rgba(255,255,255,0.06);--b2:rgba(255,255,255,0.12);--tx:#f0ede8;--mu:#777770;--mu2:#444440;
+  --gn:#4ade80;--am:#fbbf24;--bl:#60a5fa;--pk:#f472b6;--tl:#2dd4bf;--lv:#a78bfa;
+  --fd:'Syne',sans-serif;--fm:'DM Mono',monospace;
+}
+body{background:var(--bg);color:var(--tx);font-family:var(--fd);min-height:100vh;font-size:13px}
+
+/* HEADER */
+.hdr{padding:20px 22px 14px;border-bottom:1px solid var(--b1)}
+.hdr-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.wm{font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--red);font-family:var(--fm)}
+.dt{font-size:10px;color:var(--mu);font-family:var(--fm)}
+.greet{font-size:19px;font-weight:800;margin-bottom:2px}
+.sub{font-size:10px;color:var(--mu);font-family:var(--fm);letter-spacing:.05em}
+.rdot{width:5px;height:5px;background:var(--red);border-radius:50%;display:inline-block}
+
+/* MANTRA */
+.mantra{margin:12px 22px;padding:11px 15px;background:var(--s1);border:1px solid var(--b1);border-left:2px solid var(--red);font-size:11px;color:var(--mu);font-family:var(--fm);cursor:pointer;transition:border-color .2s}
+.mantra:hover{border-left-color:var(--purple)}
+.mantra em{color:var(--tx);font-style:normal;font-weight:500}
+
+/* TABS */
+.tabs{display:flex;padding:12px 22px 0;border-bottom:1px solid var(--b1);overflow-x:auto;gap:0;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:6px 13px;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--mu);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-family:var(--fm);transition:all .15s}
+.tab:hover{color:var(--tx)}
+.tab.on{color:var(--red);border-bottom-color:var(--red)}
+
+/* LAYOUT */
+.body{padding:16px 22px 50px}
+.sec{display:none}
+.sec.on{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--b1);padding:13px 15px;position:relative;overflow:hidden}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,var(--red),transparent);opacity:0;transition:.2s}
+.card:hover::after{opacity:1}
+.clb{font-size:9px;font-weight:700;letter-spacing:.15em;color:var(--mu);font-family:var(--fm);text-transform:uppercase;margin-bottom:5px}
+.cv{font-size:22px;font-weight:800;line-height:1;margin-bottom:2px}
+.cs{font-size:10px;color:var(--mu);font-family:var(--fm)}
+
+/* SECTION TITLES */
+.st{font-size:9px;font-weight:700;letter-spacing:.18em;color:var(--mu2);font-family:var(--fm);text-transform:uppercase;margin:18px 0 8px}
+.st:first-child{margin-top:0}
+.div{height:1px;background:var(--b1);margin:16px 0}
+
+/* PROGRESS ROWS */
+.pr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--b1)}
+.pr:last-child{border-bottom:none}
+.pl{font-size:10px;font-weight:600;min-width:115px;font-family:var(--fm)}
+.pw{flex:1;height:3px;background:var(--s3);overflow:hidden;border-radius:1px}
+.pf{height:100%;background:var(--red);border-radius:1px;transition:width .6s ease}
+.pp{font-size:10px;font-family:var(--fm);color:var(--mu);min-width:32px;text-align:right}
+
+/* GOAL ITEMS */
+.gi{display:flex;align-items:flex-start;gap:10px;padding:11px 0;border-bottom:1px solid var(--b1);cursor:pointer}
+.gi:last-child{border-bottom:none}
+.gc{width:16px;height:16px;border:1.5px solid var(--b2);border-radius:2px;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:.15s}
+.gc.on{background:var(--red);border-color:var(--red)}
+.gc.on::after{content:'';width:3px;height:6px;border-right:1.5px solid #fff;border-bottom:1.5px solid #fff;transform:rotate(40deg) translateY(-1px)}
+.gt{flex:1}
+.gtt{font-size:12px;font-weight:600;margin-bottom:1px}
+.gtm{font-size:10px;color:var(--mu);font-family:var(--fm)}
+
+/* TAGS */
+.tg{display:inline-block;font-size:8px;font-family:var(--fm);font-weight:700;letter-spacing:.1em;padding:2px 7px;border-radius:2px;text-transform:uppercase;flex-shrink:0}
+.tr{background:rgba(232,52,26,.12);color:var(--red)}
+.tp{background:rgba(124,58,237,.12);color:var(--purple)}
+.tg2{background:rgba(74,222,128,.12);color:var(--gn)}
+.ta{background:rgba(251,191,36,.12);color:var(--am)}
+.tb{background:rgba(96,165,250,.12);color:var(--bl)}
+.tm{background:rgba(244,114,182,.12);color:var(--pk)}
+.tt2{background:rgba(45,212,191,.12);color:var(--tl)}
+.tlv{background:rgba(167,139,250,.12);color:var(--lv)}
+
+/* ROUTINE BLOCKS */
+.rb{display:flex;gap:10px;padding:10px 13px;background:var(--s1);border:1px solid var(--b1);margin-bottom:5px;align-items:flex-start}
+.rbdot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.rbt{font-size:10px;font-family:var(--fm);color:var(--mu);min-width:80px;flex-shrink:0;padding-top:1px}
+.rbn{font-size:12px;font-weight:600;margin-bottom:1px}
+.rbm{font-size:10px;color:var(--mu);font-family:var(--fm)}
+
+/* EXAM CARDS */
+.ec{background:var(--s1);border:1px solid var(--b1);padding:12px 15px;margin-bottom:7px;display:flex;align-items:center;gap:12px}
+.ec.hot{border-left:2px solid var(--red)}
+.ec.warm{border-left:2px solid var(--am)}
+.ec.cool{border-left:2px solid var(--gn)}
+.ec.done{border-left:2px solid var(--mu2);opacity:.5}
+.ecd{font-family:var(--fm);font-size:10px;color:var(--mu);min-width:55px}
+.ecn{font-size:12px;font-weight:600;margin-bottom:1px}
+.ecdays{font-size:10px;font-family:var(--fm);font-weight:600}
+
+/* HABIT MATRIX */
+.hm-wrap{overflow-x:auto;scrollbar-width:none}
+.hm-wrap::-webkit-scrollbar{display:none}
+.hm{display:grid;grid-template-columns:90px 1fr;gap:0;min-width:300px}
+.hm-lbls{display:flex;flex-direction:column;gap:4px;padding-top:20px}
+.hm-lbl{font-size:9px;font-family:var(--fm);color:var(--mu);height:22px;display:flex;align-items:center}
+.hm-grid{}
+.hm-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.hm-dl{font-size:8px;font-family:var(--fm);color:var(--mu2);text-align:center}
+.hm-row{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px}
+.hdot{height:22px;border-radius:2px;background:var(--s2);border:1px solid var(--b1);cursor:pointer;transition:all .1s}
+.hdot:hover{border-color:var(--mu)}
+
+/* DAY VIS */
+.dv{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin:9px 0 3px}
+.dvh{height:13px;border-radius:1px;cursor:default}
+.dvh.now{outline:2px solid var(--red);outline-offset:1px;z-index:1;position:relative}
+.dvl{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.dvlt{font-size:7px;font-family:var(--fm);color:var(--mu2);text-align:center}
+
+/* QBAR */
+.qbar{display:flex;height:5px;border-radius:1px;overflow:hidden;gap:2px;margin:7px 0}
+.qs{border-radius:1px}
+
+/* SLIDERS */
+input[type=range]{-webkit-appearance:none;appearance:none;height:3px;background:var(--s3);border-radius:2px;outline:none;width:55px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:10px;border-radius:50%;background:var(--red);cursor:pointer}
+
+.foot{font-size:9px;font-family:var(--fm);color:var(--mu2);text-align:center;padding:10px 0;letter-spacing:.08em}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-row">
+    <div class="wm">ZENSICK OS</div>
+    <div class="dt" id="livedt">—</div>
+  </div>
+  <div class="greet" id="greet">hey vyom.</div>
+  <div class="sub">calm disguised in chaos. &nbsp;<span class="rdot"></span></div>
+</div>
+
+<div class="mantra" id="mantrabar">
+  <em id="mantratxt">"when i feel lost, i don't rethink my life. i return to today's non-negotiables."</em>
+</div>
+
+<div class="tabs">
+  <div class="tab on" data-t="today">TODAY</div>
+  <div class="tab" data-t="routine">ROUTINE</div>
+  <div class="tab" data-t="habits">HABITS</div>
+  <div class="tab" data-t="exams">EXAMS</div>
+  <div class="tab" data-t="zensick">ZENSICK</div>
+  <div class="tab" data-t="goals">GOALS</div>
+  <div class="tab" data-t="life">LIFE</div>
+</div>
+
+<div class="body">
+
+<!-- TODAY -->
+<div class="sec on" id="tab-today">
+  <div class="g4" style="margin-bottom:13px">
+    <div class="card">
+      <div class="clb">sleep in</div>
+      <div class="cv" id="sleepin" style="color:var(--red)">—</div>
+      <div class="cs">to 12:30am</div>
+    </div>
+    <div class="card">
+      <div class="clb">next exam</div>
+      <div class="cv" id="nextexam" style="color:var(--am)">—</div>
+      <div class="cs" id="nextexamname">loading...</div>
+    </div>
+    <div class="card">
+      <div class="clb">novel</div>
+      <div class="cv" style="color:var(--purple)">6<span style="font-size:13px;color:var(--mu)">/~20</span></div>
+      <div class="cs">chapters done</div>
+    </div>
+    <div class="card">
+      <div class="clb">zensick rev</div>
+      <div class="cv" style="color:var(--gn)">₹3k</div>
+      <div class="cs">target ₹20k+/mo</div>
+    </div>
+  </div>
+
+  <div class="st">where you are right now</div>
+  <div class="dv" id="dayvis"></div>
+  <div class="dvl" id="daylbl"></div>
+  <div style="display:flex;gap:12px;margin-top:7px;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:9px;height:9px;background:rgba(124,58,237,.45);border-radius:1px"></div>sleep</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:9px;height:9px;background:rgba(74,222,128,.3);border-radius:1px"></div>gym</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:9px;height:9px;background:rgba(232,52,26,.35);border-radius:1px"></div>work/study</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:9px;height:9px;background:rgba(251,191,36,.3);border-radius:1px"></div>meals/buffer</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:9px;height:9px;background:rgba(167,139,250,.25);border-radius:1px"></div>personal</div>
+  </div>
+
+  <div class="div"></div>
+  <div class="st">today's non-negotiables</div>
+  <div id="nnlist">
+    <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">gym or physical activity</div><div class="gtm">8am · 4x upper/lower split + fun days</div></div><span class="tg tg2">health</span></div>
+    <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">deep work block</div><div class="gtm">10:30am onwards · ZENSICK or exam prep · no distractions</div></div><span class="tg tr">work</span></div>
+    <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">100g+ protein today</div><div class="gtm">track it, don't guess</div></div><span class="tg tg2">health</span></div>
+    <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">no mindless scroll</div><div class="gtm">1 series during meals ok. food over → ep paused.</div></div><span class="tg tt2">discipline</span></div>
+    <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">plan tomorrow tonight</div><div class="gtm">before 12am wind down</div></div><span class="tg tr">system</span></div>
+    <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">sleep by 12:30am</div><div class="gtm">phone down at 12 · 30min wind down</div></div><span class="tg tg2">sleep</span></div>
+  </div>
+  <div style="text-align:right;margin-top:5px"><span style="font-size:10px;font-family:var(--fm);color:var(--mu)" id="nncount">0 / 6 done</span></div>
+</div>
+
+<!-- ROUTINE -->
+<div class="sec" id="tab-routine">
+  <div class="st">your daily structure</div>
+  <div class="rb"><div class="rbdot" style="background:rgba(124,58,237,.7)"></div><div class="rbt">12:30am</div><div><div class="rbn">sleep</div><div class="rbm">phone down at 12 · 30min wind down before this</div></div></div>
+  <div class="rb"><div class="rbdot" style="background:rgba(251,191,36,.8)"></div><div class="rbt">8:00am</div><div><div class="rbn">wake up</div><div class="rbm">7.5h done · no alarm dependence is the end goal</div></div></div>
+  <div class="rb" style="border-left:2px solid rgba(74,222,128,.4)"><div class="rbdot" style="background:rgba(74,222,128,.7)"></div><div class="rbt">8:00–9:30am</div><div><div class="rbn">gym / physical activity</div><div class="rbm">4x/week: upper/lower split · other 3: run, skate, sport, anything that moves you</div></div></div>
+  <div class="rb"><div class="rbdot" style="background:rgba(251,191,36,.4)"></div><div class="rbt">9:30–10:30am</div><div><div class="rbn">breakfast + bath</div><div class="rbm">eat properly · reset · don't rush this</div></div></div>
+  <div class="rb" style="border-left:2px solid rgba(232,52,26,.4)"><div class="rbdot" style="background:rgba(232,52,26,.6)"></div><div class="rbt">10:30am–1:30pm</div><div><div class="rbn">deep work block 1</div><div class="rbm">ZENSICK · client work · outreach · content strategy</div></div></div>
+  <div class="rb"><div class="rbdot" style="background:rgba(251,191,36,.5)"></div><div class="rbt">1:30pm</div><div><div class="rbn">lunch</div><div class="rbm">proper meal · protein focus · not a throwaway break</div></div></div>
+  <div class="rb" style="border-left:2px solid rgba(232,52,26,.3)"><div class="rbdot" style="background:rgba(232,52,26,.45)"></div><div class="rbt">2:30–6:00pm</div><div><div class="rbn">deep work block 2 / exam prep</div><div class="rbm">study until june exams done · then skills, content, novel</div></div></div>
+  <div class="rb"><div class="rbdot" style="background:rgba(167,139,250,.5)"></div><div class="rbt">6:00–8:00pm</div><div><div class="rbn">personal time</div><div class="rbm">guitar · walk · reels · terrace · whatever feels right</div></div></div>
+  <div class="rb"><div class="rbdot" style="background:rgba(251,191,36,.5)"></div><div class="rbt">8:30pm</div><div><div class="rbn">dinner</div><div class="rbm">eat well · not late night garbage</div></div></div>
+  <div class="rb"><div class="rbdot" style="background:rgba(45,212,191,.4)"></div><div class="rbt">9:00–11:30pm</div><div><div class="rbn">wind down / light stuff</div><div class="rbm">plan tomorrow · journal · guitar · no hard brain work</div></div></div>
+  <div class="rb"><div class="rbdot" style="background:rgba(255,255,255,.15)"></div><div class="rbt">12:00am</div><div><div class="rbn">phone down. non-negotiable.</div><div class="rbm">no reels, no msgs — brain needs to decelerate</div></div></div>
+  <div class="rb" style="border-left:2px solid var(--purple)"><div class="rbdot" style="background:var(--purple)"></div><div class="rbt">12:30am</div><div><div class="rbn">sleep</div><div class="rbm">7.5h is what you need. you know this.</div></div></div>
+
+  <div class="div"></div>
+  <div class="st">gym split</div>
+  <div class="g2" style="margin-bottom:8px">
+    <div class="card"><div class="clb">upper days (2x/week)</div><div style="font-size:11px;color:var(--mu);line-height:1.8;margin-top:4px;font-family:var(--fm)">chest · back · shoulders · arms</div></div>
+    <div class="card"><div class="clb">lower days (2x/week)</div><div style="font-size:11px;color:var(--mu);line-height:1.8;margin-top:4px;font-family:var(--fm)">quads · hamstrings · glutes · core</div></div>
+  </div>
+  <div class="card"><div class="clb">off days (3x/week)</div><div style="font-size:11px;color:var(--mu);line-height:1.8;margin-top:4px;font-family:var(--fm)">run · skate (learning) · sport · long walk · anything active and fun</div></div>
+</div>
+
+<!-- HABITS -->
+<div class="sec" id="tab-habits">
+  <div class="st">weekly habit matrix — click to log · auto-resets monday</div>
+  <div class="hm-wrap">
+    <div class="hm">
+      <div class="hm-lbls" id="hmlbls"></div>
+      <div class="hm-grid">
+        <div class="hm-days">
+          <div class="hm-dl">MON</div><div class="hm-dl">TUE</div><div class="hm-dl">WED</div>
+          <div class="hm-dl">THU</div><div class="hm-dl">FRI</div><div class="hm-dl">SAT</div><div class="hm-dl">SUN</div>
+        </div>
+        <div id="hmrows"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="div"></div>
+  <div class="st">this week's consistency</div>
+  <div id="habstats"></div>
+
+  <div class="div"></div>
+  <div class="st">sleep fix journey</div>
+  <div class="g3">
+    <div class="card"><div class="clb">was sleeping at</div><div class="cv" style="color:var(--mu)">5am</div><div class="cs">old baseline</div></div>
+    <div class="card"><div class="clb">currently</div><div class="cv" style="color:var(--am)">1–2am</div><div class="cs">big improvement</div></div>
+    <div class="card"><div class="clb">target</div><div class="cv" style="color:var(--gn)">12:30am</div><div class="cs">almost there</div></div>
+  </div>
+  <div class="pr" style="margin-top:10px"><div class="pl">5am → 4am</div><div class="pw"><div class="pf" style="width:100%;background:var(--gn)"></div></div><div class="pp" style="color:var(--gn)">✓</div></div>
+  <div class="pr"><div class="pl">4am → 3am</div><div class="pw"><div class="pf" style="width:100%;background:var(--gn)"></div></div><div class="pp" style="color:var(--gn)">✓</div></div>
+  <div class="pr"><div class="pl">3am → 1–2am</div><div class="pw"><div class="pf" style="width:100%;background:var(--gn)"></div></div><div class="pp" style="color:var(--gn)">✓</div></div>
+  <div class="pr"><div class="pl">1–2am → 12:30am</div><div class="pw"><div class="pf" style="width:65%;background:var(--am)"></div></div><div class="pp" style="color:var(--am)">next</div></div>
+</div>
+
+<!-- EXAMS -->
+<div class="sec" id="tab-exams">
+  <div class="st">exam countdown — starting from today</div>
+  <div id="examlist"></div>
+
+  <div class="div"></div>
+  <div class="st">prep progress — drag to update</div>
+  <div class="pr"><div class="pl">Intro Macro</div><div class="pw"><div class="pf" id="pf-macro" style="width:0%;background:var(--red)"></div></div><input type="range" min="0" max="100" value="0" id="sl-macro" oninput="updProg('macro',this.value)"></div>
+  <div class="pr"><div class="pl">Intermediate MME</div><div class="pw"><div class="pf" id="pf-mme" style="width:0%;background:var(--am)"></div></div><input type="range" min="0" max="100" value="0" id="sl-mme" oninput="updProg('mme',this.value)"></div>
+  <div class="pr"><div class="pl">Intermediate Stats</div><div class="pw"><div class="pf" id="pf-stats" style="width:5%;background:var(--purple)"></div></div><input type="range" min="0" max="100" value="5" id="sl-stats" oninput="updProg('stats',this.value)"></div>
+  <div class="pr"><div class="pl">Financial Mgmt</div><div class="pw"><div class="pf" id="pf-fin" style="width:0%;background:var(--gn)"></div></div><input type="range" min="0" max="100" value="0" id="sl-fin" oninput="updProg('fin',this.value)"></div>
+  <div class="pr"><div class="pl">Hindi (B)</div><div class="pw"><div class="pf" id="pf-hindi" style="width:0%;background:var(--bl)"></div></div><input type="range" min="0" max="100" value="0" id="sl-hindi" oninput="updProg('hindi',this.value)"></div>
+  <div style="font-size:9px;font-family:var(--fm);color:var(--mu2);margin-top:5px">stats is where you start today. focus there first.</div>
+
+  <div class="div"></div>
+  <div class="st">daily study block</div>
+  <div class="card">
+    <div class="clb">2:30pm – 6:00pm</div>
+    <div style="font-size:13px;font-weight:600;margin-bottom:3px">3.5 hours every afternoon</div>
+    <div style="font-size:10px;color:var(--mu);font-family:var(--fm)">exam prep until june · use 10:30am block too when you need extra time</div>
+  </div>
+  <div class="card" style="margin-top:9px">
+    <div class="clb">priority order</div>
+    <div style="font-size:11px;color:var(--mu);font-family:var(--fm);line-height:1.9;margin-top:3px">
+      1. Stats (starting today, exam 8 june)<br>
+      2. Macro (exam 28 may — most urgent)<br>
+      3. MME (6 june)<br>
+      4. Financial Mgmt (10 june)<br>
+      5. Hindi — leave last, easiest buffer
+    </div>
+  </div>
+</div>
+
+<!-- ZENSICK -->
+<div class="sec" id="tab-zensick">
+  <div class="g4" style="margin-bottom:13px">
+    <div class="card"><div class="clb">monthly revenue</div><div class="cv" style="color:var(--red)">₹3k</div><div class="cs">Tanish retainer</div></div>
+    <div class="card"><div class="clb">active clients</div><div class="cv">2</div><div class="cs">1 retainer · 1 trial</div></div>
+    <div class="card"><div class="clb">minimum target</div><div class="cv" style="color:var(--gn)">₹20k</div><div class="cs">per month</div></div>
+    <div class="card"><div class="clb">gap</div><div class="cv" style="color:var(--am)">₹17k</div><div class="cs">need 3–4 more clients</div></div>
+  </div>
+
+  <div class="st">revenue to ₹20k target</div>
+  <div class="card" style="margin-bottom:13px">
+    <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+      <span style="font-size:10px;font-family:var(--fm);color:var(--mu)">₹3,000 / ₹20,000</span>
+      <span style="font-size:10px;font-family:var(--fm);color:var(--red)">15%</span>
+    </div>
+    <div style="height:5px;background:var(--s3);border-radius:1px;overflow:hidden"><div style="height:100%;width:15%;background:var(--red);border-radius:1px"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:11px;text-align:center">
+      <div><div style="font-size:15px;font-weight:800;color:var(--red)">₹3k</div><div style="font-size:9px;font-family:var(--fm);color:var(--mu)">Tanish</div></div>
+      <div><div style="font-size:15px;font-weight:800;color:var(--am)">trial</div><div style="font-size:9px;font-family:var(--fm);color:var(--mu)">Myzevar</div></div>
+      <div><div style="font-size:15px;font-weight:800;color:var(--mu)">₹?</div><div style="font-size:9px;font-family:var(--fm);color:var(--mu)">slot 3</div></div>
+      <div><div style="font-size:15px;font-weight:800;color:var(--mu)">₹?</div><div style="font-size:9px;font-family:var(--fm);color:var(--mu)">slot 4+</div></div>
+    </div>
+  </div>
+
+  <div class="st">client roster</div>
+  <div class="gi" style="cursor:default"><div class="gc on"></div><div class="gt"><div class="gtt">Tanish Creation</div><div class="gtm">textile manufacturer · offline→online · ₹3k/mo retainer</div></div><span class="tg tr">retainer</span></div>
+  <div class="gi" style="cursor:default"><div class="gc" style="border-color:var(--am)"></div><div class="gt"><div class="gtt">Myzevar</div><div class="gtm">on trial · convert to paid asap</div></div><span class="tg ta">trial</span></div>
+  <div class="gi" style="cursor:default"><div class="gc"></div><div class="gt"><div class="gtt">slot 3 — outreach needed</div><div class="gtm">gyms · clinics · salons · target ₹5–10k/mo</div></div><span class="tg tt2">pipeline</span></div>
+  <div class="gi" style="cursor:default"><div class="gc"></div><div class="gt"><div class="gtt">slot 4+ — outreach needed</div><div class="gtm">same pipeline · build it systematically</div></div><span class="tg tt2">pipeline</span></div>
+
+  <div class="div"></div>
+  <div class="st">q2 priority</div>
+  <div class="qbar"><div class="qs" style="flex:65;background:var(--red)"></div><div class="qs" style="flex:20;background:var(--purple)"></div><div class="qs" style="flex:15;background:var(--gn)"></div></div>
+  <div style="display:flex;gap:14px">
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:7px;height:7px;background:var(--red);border-radius:1px"></div>money 65%</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:7px;height:7px;background:var(--purple);border-radius:1px"></div>skills 20%</div>
+    <div style="display:flex;align-items:center;gap:5px;font-size:9px;font-family:var(--fm);color:var(--mu)"><div style="width:7px;height:7px;background:var(--gn);border-radius:1px"></div>health 15%</div>
+  </div>
+
+  <div class="div"></div>
+  <div class="card"><div class="clb">35-year target</div><div class="cv" style="color:var(--red);font-size:28px">₹100 CR</div><div class="cs">ZENSICK + sub-brands · build it one client at a time</div></div>
+</div>
+
+<!-- GOALS -->
+<div class="sec" id="tab-goals">
+  <div class="st">2026 big three</div>
+  <div class="card" style="margin-bottom:9px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700;margin-bottom:1px">consistent ₹20k+ revenue</div><div style="font-size:10px;color:var(--mu);font-family:var(--fm)">ZENSICK · ₹3k now, need ₹17k more</div></div><span class="tg tr">ZENSICK</span></div>
+    <div class="pw" style="height:4px"><div class="pf" style="width:15%"></div></div>
+    <div style="font-size:9px;font-family:var(--fm);color:var(--mu);margin-top:4px">15% · Tanish locked, Myzevar on trial, 3–4 slots to fill</div>
+  </div>
+  <div class="card" style="margin-bottom:9px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700;margin-bottom:1px">physique i'm proud of</div><div style="font-size:10px;color:var(--mu);font-family:var(--fm)">gym 4x/week · 100g protein/day · morning routine locked</div></div><span class="tg tg2">HEALTH</span></div>
+    <div class="pw" style="height:4px"><div class="pf" style="width:40%;background:var(--gn)"></div></div>
+    <div style="font-size:9px;font-family:var(--fm);color:var(--mu);margin-top:4px">40% · routine is set, now just execute it every day</div>
+  </div>
+  <div class="card" style="margin-bottom:9px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px"><div><div style="font-size:13px;font-weight:700;margin-bottom:1px">start content creation & do well</div><div style="font-size:10px;color:var(--mu);font-family:var(--fm)">cinematic reels · YT + insta · part-time career</div></div><span class="tg tp">CONTENT</span></div>
+    <div class="pw" style="height:4px"><div class="pf" style="width:5%;background:var(--purple)"></div></div>
+    <div style="font-size:9px;font-family:var(--fm);color:var(--mu);margin-top:4px">5% · after exams in june. that's the unlock.</div>
+  </div>
+
+  <div class="st" style="margin-top:18px">yearly lemons — touch all of these</div>
+  <div style="display:flex;flex-wrap:wrap;gap:7px;padding:4px 0 10px">
+    <span class="tg tr" style="font-size:10px;padding:4px 12px">#ZENSICK</span>
+    <span class="tg ta" style="font-size:10px;padding:4px 12px">#COLLEGE</span>
+    <span class="tg tm" style="font-size:10px;padding:4px 12px">#MUSIC</span>
+    <span class="tg tt2" style="font-size:10px;padding:4px 12px">#SKILLS</span>
+    <span class="tg tb" style="font-size:10px;padding:4px 12px">#NOVEL</span>
+    <span class="tg tp" style="font-size:10px;padding:4px 12px">#CONTENT</span>
+    <span class="tg tlv" style="font-size:10px;padding:4px 12px">#TRAVEL</span>
+  </div>
+
+  <div class="st">long game</div>
+  <div class="g2">
+    <div class="card"><div class="clb">age 30</div><div style="font-size:11px;font-weight:500;line-height:1.75;color:var(--mu);margin-top:4px">calm. controlled. few real people. no validation-seeking. proud of every tuesday.</div></div>
+    <div class="card"><div class="clb">age 35</div><div class="cv" style="color:var(--red);font-size:24px;margin-bottom:2px">₹100 CR</div><div class="cs">ZENSICK + sub-brands</div></div>
+  </div>
+</div>
+
+<!-- LIFE -->
+<div class="sec" id="tab-life">
+  <div class="st">novel — andrew spears and the blade phantom</div>
+  <div class="card" style="margin-bottom:13px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:8px">
+      <div><div style="font-size:40px;font-weight:800;line-height:1;color:var(--purple);font-family:var(--fm)">6</div><div style="font-size:10px;color:var(--mu);font-family:var(--fm)">chapters written</div></div>
+      <div style="text-align:right"><div style="font-size:18px;font-weight:800;color:var(--mu)">~20</div><div style="font-size:9px;color:var(--mu2);font-family:var(--fm)">target</div></div>
+    </div>
+    <div style="height:4px;background:var(--s3);border-radius:1px;overflow:hidden"><div style="height:100%;width:30%;background:var(--purple);border-radius:1px"></div></div>
+    <div style="font-size:9px;font-family:var(--fm);color:var(--mu);margin-top:5px">30% · one-time project · write it, publish it, done.</div>
+  </div>
+
+  <div class="st">personal goals</div>
+  <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">learn singing</div><div class="gtm">guitar background is there · just start</div></div><span class="tg tm">music</span></div>
+  <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">start cinematic content (YT + insta)</div><div class="gtm">productivity · life · "my" reels · part-time alongside ZENSICK</div></div><span class="tg tp">content</span></div>
+  <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">travel — min 2 sundays/month</div><div class="gtm">non-negotiable for sanity</div></div><span class="tg tlv">travel</span></div>
+  <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">learn skateboarding</div><div class="gtm">frs doing this · use off-gym days</div></div><span class="tg tg2">life</span></div>
+  <div class="gi" onclick="tog(this)"><div class="gc"></div><div class="gt"><div class="gtt">finish the novel</div><div class="gtm">6/~20 chapters · write it, publish it, done</div></div><span class="tg tb">novel</span></div>
+
+  <div class="div"></div>
+  <div class="st">skills roadmap (q1 plan)</div>
+  <div class="pr"><div class="pl">analytics & data</div><div class="pw"><div class="pf" style="width:80%;background:var(--gn)"></div></div><div class="pp" style="color:var(--gn)">Q1 ✓</div></div>
+  <div class="pr"><div class="pl">writing & thinking</div><div class="pw"><div class="pf" style="width:55%;background:var(--am)"></div></div><div class="pp" style="color:var(--am)">prog</div></div>
+  <div class="pr"><div class="pl">sales & comm</div><div class="pw"><div class="pf" style="width:50%;background:var(--am)"></div></div><div class="pp" style="color:var(--am)">prog</div></div>
+  <div class="pr"><div class="pl">content creation</div><div class="pw"><div class="pf" style="width:5%;background:var(--purple)"></div></div><div class="pp" style="color:var(--red)">post-june</div></div>
+  <div class="pr"><div class="pl">system thinking</div><div class="pw"><div class="pf" style="width:50%;background:var(--purple)"></div></div><div class="pp">ongoing</div></div>
+
+  <div class="div"></div>
+  <div style="font-size:11px;color:var(--mu);line-height:1.85;font-family:var(--fm)">boring days. repeated actions. no applause.<br>the gap closes on the boring day when nobody's watching.</div>
+</div>
+
+</div>
+<div class="foot">boring days. repeated actions. no applause. &nbsp;<span class="rdot"></span></div>
+
+<script>
+const SK = 'vyom_os_v3';
+function ld(){try{return JSON.parse(localStorage.getItem(SK))||{};}catch(e){return {};}}
+function sv(s){try{localStorage.setItem(SK,JSON.stringify(s));}catch(e){}}
+let S = ld();
+if(!S.hab) S.hab={};
+if(!S.prg) S.prg={macro:0,mme:0,stats:5,fin:0,hindi:0};
+if(!S.wk) S.wk='';
+
+function wk(){
+  const d=new Date(),j=new Date(d.getFullYear(),0,1);
+  return d.getFullYear()+'-'+ Math.ceil(((d-j)/864e5+j.getDay()+1)/7);
+}
+if(S.wk!==wk()){S.hab={};S.wk=wk();sv(S);}
+
+// TABS
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.sec').forEach(x=>x.classList.remove('on'));
+  t.classList.add('on');
+  document.getElementById('tab-'+t.dataset.t).classList.add('on');
+}));
+
+// NON-NEGOTIABLES
+function tog(el){
+  el.querySelector('.gc').classList.toggle('on');
+  const all=document.querySelectorAll('#nnlist .gc').length;
+  const done=document.querySelectorAll('#nnlist .gc.on').length;
+  document.getElementById('nncount').textContent=done+' / '+all+' done';
+}
+
+// DATE/TIME
+function dtick(){
+  const n=new Date();
+  const days=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const mos=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const el=document.getElementById('livedt');
+  if(el) el.textContent=days[n.getDay()]+' '+n.getDate()+' '+mos[n.getMonth()]+' '+n.getFullYear();
+  const h=n.getHours(),m=n.getMinutes();
+  const g=document.getElementById('greet');
+  if(g){
+    if(h>=0&&h<8) g.textContent='late night, vyom. should be winding down.';
+    else if(h>=8&&h<10) g.textContent='gym time, vyom. go.';
+    else if(h>=10&&h<14) g.textContent='deep work hours. lock in.';
+    else if(h>=14&&h<18) g.textContent='afternoon block. study or build.';
+    else if(h>=18&&h<20) g.textContent='personal time. breathe.';
+    else if(h>=20&&h<24) g.textContent='winding down. plan tomorrow before 12.';
+  }
+  const tm=24*60+30, nm=h*60+m;
+  let df=tm-nm; if(df<0) df+=1440;
+  const si=document.getElementById('sleepin');
+  if(si) si.textContent=Math.floor(df/60)+'h '+df%60+'m';
+}
+dtick(); setInterval(dtick,30000);
+
+// EXAMS
+const exams=[
+  {d:'2026-05-28',n:'Intro Macroeconomics'},
+  {d:'2026-06-06',n:'Intermediate MME'},
+  {d:'2026-06-08',n:'Intermediate Stats'},
+  {d:'2026-06-10',n:'Financial Mgmt'},
+  {d:'2026-06-11',n:'Hindi (B)'},
+];
+function buildExams(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const el=document.getElementById('examlist');
+  let first=true;
+  exams.forEach(ex=>{
+    const ed=new Date(ex.d); ed.setHours(0,0,0,0);
+    const diff=Math.round((ed-now)/864e5);
+    const done=diff<0;
+    const card=document.createElement('div');
+    const cls=done?'done':diff<=7?'hot':diff<=21?'warm':'cool';
+    const col=done?'var(--mu)':diff<=7?'var(--red)':diff<=21?'var(--am)':'var(--gn)';
+    const ds=ed.toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const dt=done?'done':diff===0?'TODAY!':diff+' days';
+    card.className='ec '+cls;
+    card.innerHTML='<div class="ecd">'+ds+'</div><div style="flex:1"><div class="ecn">'+ex.n+'</div></div><div class="ecdays" style="color:'+col+'">'+dt+'</div>';
+    if(el) el.appendChild(card);
+    if(first&&!done){
+      const ne=document.getElementById('nextexam');
+      const nn=document.getElementById('nextexamname');
+      if(ne) ne.textContent=diff+'d';
+      if(nn) nn.textContent=ex.n.split(' ').slice(0,2).join(' ');
+      first=false;
+    }
+  });
+}
+buildExams();
+
+// HABIT MATRIX
+const habNames=['gym / activity','deep work','100g+ protein','no mindless scroll','sleep by 12:30','novel progress'];
+const habCols=['var(--gn)','var(--red)','var(--gn)','var(--tl)','var(--purple)','var(--bl)'];
+function buildHabits(){
+  const lbls=document.getElementById('hmlbls');
+  const rows=document.getElementById('hmrows');
+  if(!lbls||!rows) return;
+  habNames.forEach((name,hi)=>{
+    const lbl=document.createElement('div');
+    lbl.className='hm-lbl';
+    lbl.textContent=name;
+    lbls.appendChild(lbl);
+    const row=document.createElement('div');
+    row.className='hm-row';
+    for(let d=0;d<7;d++){
+      const key='h'+hi+'_'+d;
+      const dot=document.createElement('div');
+      dot.className='hdot';
+      const on=S.hab[key];
+      if(on){dot.style.background=habCols[hi];dot.style.borderColor=habCols[hi];}
+      dot.addEventListener('click',function(){
+        S.hab[key]=!S.hab[key];
+        if(S.hab[key]){dot.style.background=habCols[hi];dot.style.borderColor=habCols[hi];}
+        else{dot.style.background='var(--s2)';dot.style.borderColor='var(--b1)';}
+        sv(S);
+        buildHabStats();
+      });
+      row.appendChild(dot);
+    }
+    rows.appendChild(row);
+  });
+}
+function buildHabStats(){
+  const el=document.getElementById('habstats');
+  if(!el) return;
+  el.innerHTML='';
+  habNames.forEach((name,hi)=>{
+    let cnt=0;
+    for(let d=0;d<7;d++) if(S.hab['h'+hi+'_'+d]) cnt++;
+    const pct=Math.round(cnt/7*100);
+    const row=document.createElement('div');
+    row.className='pr';
+    row.innerHTML='<div class="pl" style="font-size:9px">'+name+'</div><div class="pw"><div class="pf" style="width:'+pct+'%;background:'+habCols[hi]+'"></div></div><div class="pp">'+cnt+'/7</div>';
+    el.appendChild(row);
+  });
+}
+buildHabits();
+buildHabStats();
+
+// EXAM PROGS
+function updProg(k,v){
+  S.prg[k]=parseInt(v);
+  const el=document.getElementById('pf-'+k);
+  if(el) el.style.width=v+'%';
+  sv(S);
+}
+Object.keys(S.prg).forEach(k=>{
+  const el=document.getElementById('pf-'+k);
+  const sl=document.getElementById('sl-'+k);
+  if(el) el.style.width=S.prg[k]+'%';
+  if(sl) sl.value=S.prg[k];
+});
+
+// DAY VIS
+const hvData=[
+  {c:'rgba(124,58,237,.45)',l:'sleep'},{c:'rgba(124,58,237,.45)',l:'sleep'},
+  {c:'rgba(124,58,237,.45)',l:'sleep'},{c:'rgba(124,58,237,.45)',l:'sleep'},
+  {c:'rgba(124,58,237,.45)',l:'sleep'},{c:'rgba(124,58,237,.45)',l:'sleep'},
+  {c:'rgba(124,58,237,.45)',l:'sleep'},{c:'rgba(124,58,237,.45)',l:'sleep'},
+  {c:'rgba(74,222,128,.3)',l:'gym'},{c:'rgba(74,222,128,.25)',l:'gym'},
+  {c:'rgba(251,191,36,.3)',l:'breakfast+bath'},{c:'rgba(232,52,26,.35)',l:'deep work'},
+  {c:'rgba(232,52,26,.35)',l:'deep work'},{c:'rgba(232,52,26,.35)',l:'deep work'},
+  {c:'rgba(251,191,36,.3)',l:'lunch'},{c:'rgba(232,52,26,.28)',l:'study/work'},
+  {c:'rgba(232,52,26,.28)',l:'study/work'},{c:'rgba(232,52,26,.28)',l:'study/work'},
+  {c:'rgba(167,139,250,.25)',l:'personal time'},{c:'rgba(167,139,250,.22)',l:'personal time'},
+  {c:'rgba(167,139,250,.2)',l:'free'},{c:'rgba(251,191,36,.22)',l:'dinner'},
+  {c:'rgba(255,255,255,.06)',l:'wind down'},{c:'rgba(255,255,255,.04)',l:'wind down → sleep'},
+];
+const dv=document.getElementById('dayvis');
+const dl=document.getElementById('daylbl');
+const nh=new Date().getHours();
+if(dv&&dl){
+  hvData.forEach((b,i)=>{
+    const el=document.createElement('div');
+    el.className='dvh'+(i===nh?' now':'');
+    el.style.background=b.c;
+    el.title=i+':00 — '+b.l;
+    dv.appendChild(el);
+    const lb=document.createElement('div');
+    lb.className='dvlt';
+    lb.textContent=i%6===0?(i===0?'12a':i>=12?(i===12?'12p':(i-12)+'p'):i+'a'):'';
+    dl.appendChild(lb);
+  });
+}
+
+// MANTRAS
+const mantras=[
+  '"when i feel lost, i don\'t rethink my life. i return to today\'s non-negotiables."',
+  '"boring days. repeated actions. no applause."',
+  '"calm disguised in chaos."',
+  '"build it step by step. trust yourself completely."',
+  '"the gap closes on the boring day when nobody\'s watching."',
+];
+let mi=0;
+document.getElementById('mantrabar').addEventListener('click',function(){
+  mi=(mi+1)%mantras.length;
+  document.getElementById('mantratxt').textContent=mantras[mi];
+});
+</script>
+</body>
+</html>
